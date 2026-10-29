@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Leitor">
+  <meta name="description" content="Leitor de músicas MP3 locais para iPhone.">
+  <title>Leitor de Música</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 3.8v16.4a1 1 0 0 0 1.5.9l13-8.2a1 1 0 0 0 0-1.8l-13-8.2A1 1 0 0 0 6 3.8z"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><rect fill="currentColor" x="5.5" y="4" width="4.5" height="16" rx="1.4"/><rect fill="currentColor" x="14" y="4" width="4.5" height="16" rx="1.4"/></symbol>
+      <symbol id="i-prev" viewBox="0 0 24 24"><path fill="currentColor" d="M20 5.5v13L10.5 12zM12 5.5v13L2.5 12z"/></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path fill="currentColor" d="M4 5.5v13l9.5-6.5zM12 5.5v13l9.5-6.5z"/></symbol>
+      <symbol id="i-shuffle" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></symbol>
+      <symbol id="i-repeat" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M17 2l4 4-4 4M3 11V10a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></symbol>
+      <symbol id="i-heart-fill" viewBox="0 0 24 24"><path fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5l-4.2-4.2"/></g></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-more" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></g></symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></symbol>
+      <symbol id="i-chevron-left" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></symbol>
+      <symbol id="i-queue" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 6h13M3 12h13M3 18h9M19 14v7M16 18l3 3 3-3"/></symbol>
+      <symbol id="i-note" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></g></symbol>
+      <symbol id="i-playlist" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h12M3 12h12M3 18h8M19 4v11"/><circle cx="17" cy="16" r="2.5"/></g></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+      <symbol id="i-drag" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 8h16M4 12h16M4 16h16"/></symbol>
+      <symbol id="i-minus-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#FF453A"/><path d="M7.5 12h9" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></symbol>
+      <symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#8E8E93"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="#1C1C1E" stroke-width="2.2" stroke-linecap="round"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-play-next" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 6h11M3 12h7M3 18h7M14 12l7 4.5-7 4.5z"/></symbol>
+      <symbol id="i-vol-low" viewBox="0 0 24 24"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/></symbol>
+      <symbol id="i-vol-high" viewBox="0 0 24 24"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></g></symbol>
+      <symbol id="i-disc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></g></symbol>
+    </defs>
+  </svg>
+
+  <div id="app">
+    <main id="views">
+      <!-- Biblioteca -->
+      <section class="view is-active" id="view-library" aria-labelledby="library-title">
+        <header class="large-header">
+          <div>
+            <h1 id="library-title">Biblioteca</h1>
+            <p class="subtitle" id="library-count">Nenhuma música ainda</p>
+          </div>
+          <div class="header-actions">
+            <button class="round-btn" data-action="import" aria-label="Adicionar músicas"><svg><use href="#i-plus"/></svg></button>
+            <button class="round-btn" data-action="tab" data-tab="search" aria-label="Buscar músicas"><svg><use href="#i-search"/></svg></button>
+          </div>
+        </header>
+        <div class="chips" role="tablist" aria-label="Agrupar biblioteca">
+          <button class="chip is-active" role="tab" aria-selected="true" data-action="lib-tab" data-tab="songs">Músicas</button>
+          <button class="chip" role="tab" aria-selected="false" data-action="lib-tab" data-tab="artists">Artistas</button>
+          <button class="chip" role="tab" aria-selected="false" data-action="lib-tab" data-tab="albums">Álbuns</button>
+        </div>
+        <div id="library-body"></div>
+      </section>
+
+      <!-- Playlists -->
+      <section class="view" id="view-playlists" aria-labelledby="playlists-title">
+        <header class="large-header">
+          <h1 id="playlists-title">Playlists</h1>
+          <div class="header-actions">
+            <button class="round-btn accent" data-action="new-playlist" aria-label="Criar nova playlist"><svg><use href="#i-plus"/></svg></button>
+          </div>
+        </header>
+        <div id="playlists-body"></div>
+      </section>
+
+      <!-- Busca -->
+      <section class="view" id="view-search" aria-labelledby="search-title">
+        <header class="large-header"><h1 id="search-title">Buscar</h1></header>
+        <div class="search-row">
+          <label class="search-field">
+            <svg><use href="#i-search"/></svg>
+            <span class="sr-only">Buscar por título, artista ou álbum</span>
+            <input id="search-input" type="search" placeholder="Títulos, artistas ou álbuns" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+            <button class="clear-btn" id="search-clear" data-action="search-clear" aria-label="Limpar busca" hidden><svg><use href="#i-x-circle"/></svg></button>
+          </label>
+        </div>
+        <div id="search-body"></div>
+      </section>
+    </main>
+
+    <!-- Detalhe de playlist / artista / álbum -->
+    <section id="collection" class="page" aria-hidden="true" inert></section>
+
+    <!-- Mini player -->
+    <div id="mini" class="mini" hidden>
+      <button class="mini-main" data-action="open-player" aria-label="Abrir player">
+        <span class="cover mini-cover" id="mini-cover"></span>
+        <span class="mini-text">
+          <span class="mini-title" id="mini-title"></span>
+          <span class="mini-artist" id="mini-artist"></span>
+        </span>
+      </button>
+      <button class="icon-btn" data-action="toggle-play" id="mini-play" aria-label="Tocar"><svg><use href="#i-play"/></svg></button>
+      <button class="icon-btn" data-action="next" aria-label="Próxima"><svg class="lg"><use href="#i-next"/></svg></button>
+      <span class="mini-progress"><span id="mini-progress"></span></span>
+    </div>
+
+    <!-- Barra de abas -->
+    <nav class="tabbar" aria-label="Navegação principal">
+      <button class="tab is-active" data-action="tab" data-tab="library" aria-current="page"><svg><use href="#i-note"/></svg>Biblioteca</button>
+      <button class="tab" data-action="tab" data-tab="playlists"><svg><use href="#i-playlist"/></svg>Playlists</button>
+      <button class="tab" data-action="tab" data-tab="search"><svg><use href="#i-search"/></svg>Buscar</button>
+    </nav>
+
+    <!-- Player em tela cheia -->
+    <section id="player" class="player" aria-hidden="true" aria-label="Player" inert>
+      <div class="player-bg" id="player-bg"></div>
+      <div class="player-shade"></div>
+      <div class="player-inner">
+        <div class="grabber" id="player-grab"><span></span></div>
+        <header class="player-header">
+          <button class="glass-btn" data-action="close-player" aria-label="Minimizar player"><svg><use href="#i-chevron-down"/></svg></button>
+          <div class="player-context">
+            <span class="eyebrow" id="player-eyebrow">TOCANDO</span>
+            <span id="player-context"></span>
+          </div>
+          <button class="glass-btn" data-action="current-menu" aria-label="Mais opções"><svg><use href="#i-more"/></svg></button>
+        </header>
+
+        <div class="player-stage">
+          <div class="player-art cover" id="player-art"></div>
+          <div class="queue-panel" id="queue-panel">
+            <div class="queue-head">
+              <div><strong>A seguir</strong><span id="queue-sub"></span></div>
+            </div>
+            <ol class="queue-list" id="queue-list"></ol>
+          </div>
+        </div>
+
+        <div class="player-title-row">
+          <div class="player-titles">
+            <span class="player-title" id="player-title"></span>
+            <span class="player-artist" id="player-artist"></span>
+          </div>
+          <button class="glass-btn fav-btn" data-action="fav-current" id="player-fav" aria-label="Favoritar" aria-pressed="false"><svg><use href="#i-heart"/></svg></button>
+        </div>
+
+        <div class="progress">
+          <input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="Posição da música">
+          <div class="times"><span id="t-cur">0:00</span><span id="t-left">-0:00</span></div>
+        </div>
+
+        <div class="controls glass">
+          <button class="toggle-btn" data-action="shuffle" id="btn-shuffle" aria-label="Aleatório" aria-pressed="false"><svg><use href="#i-shuffle"/></svg></button>
+          <button class="ctrl-btn" data-action="prev" aria-label="Anterior"><svg><use href="#i-prev"/></svg></button>
+          <button class="play-btn" data-action="toggle-play" id="btn-play" aria-label="Tocar"><svg><use href="#i-play"/></svg></button>
+          <button class="ctrl-btn" data-action="next" aria-label="Próxima"><svg><use href="#i-next"/></svg></button>
+          <button class="toggle-btn" data-action="loop" id="btn-loop" aria-label="Repetir: desligado"><svg><use href="#i-repeat"/></svg><span class="badge" hidden>1</span></button>
+        </div>
+
+        <div class="volume" id="volume-row">
+          <svg><use href="#i-vol-low"/></svg>
+          <input type="range" id="volume" min="0" max="100" value="100" aria-label="Volume">
+          <svg><use href="#i-vol-high"/></svg>
+        </div>
+
+        <div class="player-footer">
+          <span class="format" id="player-format"></span>
+          <button class="toggle-btn" data-action="toggle-queue" id="btn-queue" aria-label="Fila de reprodução" aria-pressed="false"><svg><use href="#i-queue"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Folha de ações -->
+    <div id="sheet-backdrop" class="backdrop" data-action="close-sheet" hidden></div>
+    <div id="sheet" class="sheet" role="dialog" aria-modal="true" hidden></div>
+
+    <!-- Diálogo -->
+    <div id="dialog-backdrop" class="backdrop dialog-backdrop" hidden>
+      <form id="dialog" class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+        <h2 id="dialog-title"></h2>
+        <p id="dialog-text"></p>
+        <input id="dialog-input" type="text" maxlength="60" autocomplete="off">
+        <div class="dialog-actions">
+          <button type="button" id="dialog-cancel">Cancelar</button>
+          <button type="submit" id="dialog-ok">OK</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+      <span id="toast-text"></span>
+      <button id="toast-action" hidden></button>
+    </div>
+
+    <input type="file" id="file-input" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg" multiple hidden>
+    <audio id="audio" preload="metadata" playsinline></audio>
+  </div>
+</body>
+</html>
