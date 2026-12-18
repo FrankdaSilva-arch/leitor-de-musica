@@ -127,7 +127,26 @@ body.is-paused .eq i { animation-play-state: paused; }
 .fav-play { width: 48px; height: 48px; border-radius: 24px; background: #fff; color: #4c1d95; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .fav-play svg { width: 20px; height: 20px; margin-left: 3px; }
 
-.app-version { margin: 32px 0 0; text-align: center; font-size: 12px; color: var(--text-3); }
+.app-version { display: flex; margin: 28px auto 0; min-height: 44px; padding: 0 16px; font-size: 12px; color: var(--text-2); }
+.round-btn { position: relative; }
+.dot { position: absolute; top: 6px; right: 6px; width: 10px; height: 10px; border-radius: 5px; background: var(--accent-bright); box-shadow: 0 0 0 2px #000; }
+
+/* Sobre e novidades */
+.about-head { display: flex; align-items: center; gap: 14px; padding: 4px 8px 14px; border-bottom: 1px solid var(--line); }
+.about-head img { border-radius: 14px; flex-shrink: 0; }
+.about-head div { display: flex; flex-direction: column; gap: 3px; }
+.about-head strong { font-size: 18px; }
+.about-head span { font-size: 14px; color: var(--text-2); }
+.about-body { flex: 1; overflow-y: auto; padding: 0 8px; }
+.about-status { padding: 14px 0 4px; }
+.about-status .pill-btn { width: 100%; }
+.about-status .pill-btn:disabled { opacity: 0.75; }
+.about-sub { margin: 18px 0 4px; font-size: 13px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-2); }
+.release { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.release h3 { margin: 0 0 6px; font-size: 16px; display: flex; justify-content: space-between; align-items: baseline; }
+.release h3 span { font-size: 13px; font-weight: 500; color: var(--text-2); }
+.release ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.45; color: #d4d4d8; }
+.release li + li { margin-top: 4px; }
 
 /* Empty states */
 .empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 64px 36px 0; }

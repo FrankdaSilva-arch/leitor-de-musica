@@ -4,8 +4,15 @@ import { readTags, parseFileName } from './id3.js';
 const $ = (sel, el = document) => el.querySelector(sel);
 const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
 const audio = $('#audio');
-// Acompanhe a VERSION de sw.js: aparece no fim da aba Playlists para conferir a atualização.
-const APP_VERSION = 3;
+// A cada publicação: aumente APP_VERSION, acrescente a entrada no topo de CHANGELOG
+// e use o mesmo número na VERSION de sw.js.
+const APP_VERSION = 4;
+const CHANGELOG = [
+  { v: 4, date: '18/12/2026', notes: ['Novo botão ⓘ na Biblioteca com a versão e as novidades.', 'Aviso quando uma atualização é instalada, com o botão “Atualizar”.'] },
+  { v: 3, date: '18/12/2026', notes: ['Tela bloqueada: os controles de anterior/próxima são registrados de novo a cada música, para o iPhone não mostrar “±10 s”.', 'O app busca sempre a versão mais nova quando há internet.'] },
+  { v: 2, date: '18/12/2026', notes: ['Tela bloqueada sem os botões de ±10 s.', 'Capa quadrada na tela bloqueada, sem faixas brancas.'] },
+  { v: 1, date: '29/10/2026', notes: ['Primeira versão: biblioteca, player, playlists, favoritos e busca.'] },
+];
 
 const state = {
   tracks: new Map(),
@@ -261,7 +268,7 @@ function renderPlaylists() {
         </button>`;
       }).join('')}
     </div>
-    <p class="app-version">Leitor de Música · versão ${APP_VERSION}</p>`;
+    <button class="app-version" data-action="about">Leitor de Música · versão ${APP_VERSION} · ${CHANGELOG[0].date}</button>`;
 }
 
 /* ---------- Busca ---------- */
@@ -1004,6 +1011,74 @@ async function promptDialog(opts) {
 
 const confirmDialog = async (opts) => (await showDialog(opts)) !== null;
 
+/* ---------- Versão e atualizações ---------- */
+
+let swReg = null;
+let updateReady = false;
+
+function changelogHTML(entries) {
+  return entries.map((e) => `<section class="release">
+    <h3>Versão ${e.v}<span>${e.date}</span></h3>
+    <ul>${e.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
+  </section>`).join('');
+}
+
+function openAbout({ title, only } = {}) {
+  const entries = only ? CHANGELOG.filter((e) => only.includes(e.v)) : CHANGELOG;
+  const status = updateReady
+    ? `<button class="pill-btn solid" data-action="reload">${icon('refresh')}Nova versão pronta: atualizar agora</button>`
+    : `<button class="pill-btn" data-action="check-update" id="check-update">${icon('refresh')}Procurar atualização</button>`;
+  openSheet(`
+    <div class="about-head">
+      <img src="icons/icon-192.png" alt="" width="56" height="56">
+      <div><strong>${esc(title || 'Leitor de Música')}</strong><span>Versão ${APP_VERSION} · atualizado em ${CHANGELOG[0].date}</span></div>
+    </div>
+    <div class="about-body">
+      ${only ? '' : `<div class="about-status">${status}</div>`}
+      <h2 class="about-sub">${only ? 'O que mudou' : 'Histórico de atualizações'}</h2>
+      ${changelogHTML(entries)}
+    </div>
+    <button class="sheet-cancel" data-action="close-sheet">${only ? 'Entendi' : 'Fechar'}</button>`, { tall: !only });
+}
+
+async function checkForUpdate() {
+  const btn = $('#check-update');
+  if (btn) { btn.disabled = true; btn.lastChild.textContent = 'Procurando…'; }
+  try {
+    if (!swReg) throw new Error('sem service worker');
+    await swReg.update();
+    // Dá um instante para a versão nova instalar e assumir.
+    await new Promise((r) => setTimeout(r, 2500));
+    if (updateReady || swReg.installing || swReg.waiting) {
+      updateReady = true;
+      openAbout();
+    } else if (btn) {
+      btn.lastChild.textContent = `Você já está na versão mais nova (${APP_VERSION})`;
+    }
+  } catch {
+    if (btn) { btn.disabled = false; btn.lastChild.textContent = 'Sem conexão: tente de novo'; }
+  }
+}
+
+function markUpdateReady() {
+  if (updateReady) return;
+  updateReady = true;
+  $('#about-dot').hidden = false;
+  toast('Nova versão do app instalada', { action: 'Atualizar', onAction: () => location.reload(), duration: 0 });
+}
+
+// Mostra as novidades uma vez, na primeira abertura depois de uma atualização.
+function showWhatsNew(hasData) {
+  let seen = 0;
+  try { seen = Number(localStorage.getItem('leitor-seen-version')) || 0; } catch { /* sem armazenamento */ }
+  // Até a versão 3 o app não guardava a versão vista: quem já tem músicas veio de lá.
+  if (!seen && hasData) seen = 3;
+  try { localStorage.setItem('leitor-seen-version', String(APP_VERSION)); } catch { /* sem armazenamento */ }
+  if (!seen || seen >= APP_VERSION) return;
+  const fresh = CHANGELOG.filter((e) => e.v > seen).map((e) => e.v);
+  openAbout({ title: `Atualizado para a versão ${APP_VERSION}`, only: fresh });
+}
+
 let toastTimer = null;
 function toast(text, { action, onAction, duration = action ? 5000 : 2200 } = {}) {
   const el = $('#toast');
@@ -1215,6 +1290,9 @@ const actions = {
     $('#search-input').value = state.query;
     renderSearch();
   },
+  'about': () => openAbout(),
+  'check-update': checkForUpdate,
+  'reload': () => location.reload(),
   'clear-recents': () => { state.recents = []; db.put('kv', [], 'recents'); renderSearch(); },
   'sheet-cmd': async (el) => {
     const { cmd, id } = el.dataset;
@@ -1403,10 +1481,15 @@ async function init() {
   }
   updatePlayState();
   renderView();
+  showWhatsNew(state.tracks.size > 0);
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    // A versão nova assume sozinha (skipWaiting); se já havia uma antes, avisa para recarregar.
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) markUpdateReady(); });
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
       .then((reg) => {
+        swReg = reg;
         // Ao voltar para o app, procura uma versão nova.
         document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
       })
