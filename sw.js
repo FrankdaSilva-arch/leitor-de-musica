@@ -1,5 +1,5 @@
 // Guarda os arquivos do app para abrir sem internet. Mude VERSION a cada publicação.
-const VERSION = 'leitor-v1';
+const VERSION = 'leitor-v2';
 const SHELL = [
   './',
   'index.html',

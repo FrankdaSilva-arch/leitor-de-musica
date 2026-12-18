@@ -592,13 +592,39 @@ function updateNowPlaying() {
   updateProgress();
 
   if ('mediaSession' in navigator) {
-    const url = artUrl(t);
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: t.title,
-      artist: artistOf(t),
-      album: t.album || '',
-      artwork: url ? [{ src: url, sizes: '600x600', type: t.art.type || 'image/jpeg' }] : [{ src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }],
-    });
+    const setMeta = (artwork) => {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: artistOf(t), album: t.album || '', artwork });
+    };
+    const icon512 = [{ src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }];
+    if (!t.art) setMeta(icon512);
+    else if (squareArt.has(t.id)) setMeta([{ src: squareArt.get(t.id), sizes: '512x512', type: 'image/jpeg' }]);
+    else {
+      setMeta(icon512);
+      squareArtUrl(t).then((src) => {
+        if (src && current()?.id === t.id) setMeta([{ src, sizes: '512x512', type: 'image/jpeg' }]);
+      });
+    }
+  }
+}
+
+// A tela bloqueada do iOS preenche capas que não são quadradas com faixas brancas:
+// recorta o centro da capa num quadrado só para ela.
+const squareArt = new Map();
+async function squareArtUrl(t) {
+  try {
+    const bmp = await createImageBitmap(t.art);
+    const side = Math.min(bmp.width, bmp.height);
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 512;
+    canvas.getContext('2d').drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, 512, 512);
+    bmp.close?.();
+    const blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.9));
+    if (!blob) return null;
+    const url = URL.createObjectURL(blob);
+    squareArt.set(t.id, url);
+    return url;
+  } catch {
+    return null;
   }
 }
 
@@ -1320,8 +1346,9 @@ function bindEvents() {
     set('previoustrack', prev);
     set('nexttrack', () => next(false));
     set('seekto', (d) => { audio.currentTime = d.seekTime; updateMediaPosition(); });
-    set('seekbackward', (d) => { audio.currentTime = Math.max(0, audio.currentTime - (d.seekOffset || 10)); });
-    set('seekforward', (d) => { audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + (d.seekOffset || 10)); });
+    // Com estes dois definidos, o iOS mostra "±10 s" na tela bloqueada no lugar de anterior/próxima.
+    set('seekbackward', null);
+    set('seekforward', null);
   }
 
   setupPlayerDrag();
