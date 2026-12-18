@@ -1,5 +1,5 @@
 // Guarda os arquivos do app para abrir sem internet. Mude VERSION a cada publicação.
-const VERSION = 'leitor-v2';
+const VERSION = 'leitor-v3';
 const SHELL = [
   './',
   'index.html',
@@ -27,11 +27,12 @@ self.addEventListener('activate', (e) => {
 });
 
 // Rede primeiro (para receber atualizações), cache quando estiver offline.
+// "no-cache" faz o navegador confirmar com o servidor em vez de reaproveitar uma cópia antiga.
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(req)
+    fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
       .then((res) => {
         if (res.ok) {
           const copy = res.clone();

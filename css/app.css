@@ -127,6 +127,8 @@ body.is-paused .eq i { animation-play-state: paused; }
 .fav-play { width: 48px; height: 48px; border-radius: 24px; background: #fff; color: #4c1d95; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .fav-play svg { width: 20px; height: 20px; margin-left: 3px; }
 
+.app-version { margin: 32px 0 0; text-align: center; font-size: 12px; color: var(--text-3); }
+
 /* Empty states */
 .empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 64px 36px 0; }
 .empty-art { width: 96px; height: 96px; border-radius: 28px; background: radial-gradient(circle at 30% 30%, #e9d5ff 0%, rgba(233, 213, 255, 0) 40%), linear-gradient(150deg, #2e1065, #7c3aed); display: flex; align-items: center; justify-content: center; box-shadow: 0 20px 50px rgba(124, 58, 237, 0.4); margin-bottom: 10px; }

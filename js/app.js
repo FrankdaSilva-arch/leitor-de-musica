@@ -4,6 +4,8 @@ import { readTags, parseFileName } from './id3.js';
 const $ = (sel, el = document) => el.querySelector(sel);
 const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
 const audio = $('#audio');
+// Acompanhe a VERSION de sw.js: aparece no fim da aba Playlists para conferir a atualização.
+const APP_VERSION = 3;
 
 const state = {
   tracks: new Map(),
@@ -258,7 +260,8 @@ function renderPlaylists() {
           <span><span class="card-title" style="display:block">${esc(pl.name)}</span><span class="card-sub" style="display:block">${plural(ids.length, 'música', 'músicas')}</span></span>
         </button>`;
       }).join('')}
-    </div>`;
+    </div>
+    <p class="app-version">Leitor de Música · versão ${APP_VERSION}</p>`;
 }
 
 /* ---------- Busca ---------- */
@@ -1338,21 +1341,27 @@ function bindEvents() {
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) saveSession(); });
 
-  if ('mediaSession' in navigator) {
-    const ms = navigator.mediaSession;
-    const set = (a, fn) => { try { ms.setActionHandler(a, fn); } catch { /* ação não suportada */ } };
-    set('play', () => audio.play());
-    set('pause', () => audio.pause());
-    set('previoustrack', prev);
-    set('nexttrack', () => next(false));
-    set('seekto', (d) => { audio.currentTime = d.seekTime; updateMediaPosition(); });
-    // Com estes dois definidos, o iOS mostra "±10 s" na tela bloqueada no lugar de anterior/próxima.
-    set('seekbackward', null);
-    set('seekforward', null);
-  }
+  registerMediaHandlers();
+  // O iOS ignora os controles registrados antes de o app virar o "Tocando agora"
+  // e cai no padrão "±10 s": registra de novo sempre que a música começa a tocar.
+  audio.addEventListener('playing', registerMediaHandlers);
 
   setupPlayerDrag();
   setupReorder();
+}
+
+function registerMediaHandlers() {
+  if (!('mediaSession' in navigator)) return;
+  const ms = navigator.mediaSession;
+  const set = (a, fn) => { try { ms.setActionHandler(a, fn); } catch { /* ação não suportada */ } };
+  set('play', () => audio.play());
+  set('pause', () => audio.pause());
+  set('previoustrack', prev);
+  set('nexttrack', () => next(false));
+  set('seekto', (d) => { audio.currentTime = d.seekTime; updateMediaPosition(); });
+  // Com estes dois definidos, o iOS mostra "±10 s" no lugar de anterior/próxima.
+  set('seekbackward', null);
+  set('seekforward', null);
 }
 
 function updateMediaPosition() {
@@ -1396,7 +1405,12 @@ async function init() {
   renderView();
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-    navigator.serviceWorker.register('sw.js').catch((err) => console.warn('Service worker não registrado', err));
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+      .then((reg) => {
+        // Ao voltar para o app, procura uma versão nova.
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+      })
+      .catch((err) => console.warn('Service worker não registrado', err));
   }
 }
 
